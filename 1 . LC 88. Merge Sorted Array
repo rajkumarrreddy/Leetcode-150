@@ -1,0 +1,74 @@
+# 88. Merge Sorted Array
+
+Both arrays are already sorted, so the task is to **merge, not sort**. The key is to use the extra space at the end of `nums1` without overwriting any unread values.
+
+## Problem
+
+Merge the first `m` elements of `nums1` and the `n` elements of `nums2` into `nums1` in sorted order. `nums1` has length `m + n`.
+
+Use `m` to identify the valid elements. A `0` can be a real value, not just a placeholder.
+
+## How to Come Up With the Idea
+
+1. **Both arrays are sorted:** Compare one candidate from each array instead of sorting everything again.
+2. **Try merging from the front:** With `nums1 = [4, 5, 0, 0]` and `nums2 = [1, 2]`, writing `1` at index `0` would erase the unread `4`.
+3. **Look for a safe place to write:** The extra slots are at the back. Fill them from right to left by choosing the **larger** of the two last unread values.
+
+## Pointer Setup
+
+| Pointer | Starts at | Meaning |
+|---|---|---|
+| `i` | `m - 1` | Last unread element in `nums1` |
+| `j` | `n - 1` | Last unread element in `nums2` |
+| `k` | `m + n - 1` | Next position to fill in `nums1` |
+
+**Move the pointer you read from. Always move the pointer you write to.**
+
+## Java Solution
+
+```java
+class Solution {
+    public void merge(int[] nums1, int m, int[] nums2, int n) {
+        int i = m - 1;
+        int j = n - 1;
+        int k = m + n - 1;
+
+        while (j >= 0) {
+            if (i >= 0 && nums1[i] > nums2[j]) {
+                nums1[k] = nums1[i];
+                i--;
+            } else {
+                nums1[k] = nums2[j];
+                j--;
+            }
+            k--;
+        }
+    }
+}
+```
+
+## Why These Conditions?
+
+- **`while (j >= 0)`**: Keep going until all of `nums2` has been placed. Any remaining values from `nums1` are already in the correct positions at the front.
+- **`i >= 0 && ...`**: Java checks `i >= 0` first. If `nums1` runs out, it skips the comparison and the `else` branch copies from `nums2`.
+- **Why is writing safe?** The gap `k - i` equals `j + 1`, the number of unread elements in `nums2`. While the loop runs, `k > i`, so writing at `k` cannot overwrite an unread element in `nums1`.
+
+## Quick Dry Run
+
+`nums1 = [4, 5, 0, 0]`, `nums2 = [1, 2]`
+
+| `i, j, k` before writing | Write | `nums1` after writing |
+|---|---|---|
+| `1, 1, 3` | `5` at index `3` | `[4, 5, 0, 5]` |
+| `0, 1, 2` | `4` at index `2` | `[4, 5, 4, 5]` |
+| `-1, 1, 1` | `2` at index `1` | `[4, 2, 4, 5]` |
+| `-1, 0, 0` | `1` at index `0` | `[1, 2, 4, 5]` |
+
+The temporary duplicates are fine. Once `i = -1`, the old copies of `4` and `5` are no longer unread input.
+
+## Complexity
+
+- **Time:** `O(m + n)` worst case
+- **Extra space:** `O(1)`
+
+**Recall cue:** Already sorted? **Merge.** Extra space at the back? **Fill backward, largest first.**
