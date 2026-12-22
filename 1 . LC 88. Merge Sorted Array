@@ -1,4 +1,4 @@
-# 88. Merge Sorted Array
+# 88. Merge Sorted Array.
 
 Both arrays are already sorted, so the task is to **merge, not sort**. The key is to use the extra space at the end of `nums1` without overwriting any unread values.
 
