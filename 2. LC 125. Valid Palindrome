@@ -1,0 +1,324 @@
+# 125. Valid Palindrome
+
+**Difficulty:** Easy  
+**Pattern:** Two Pointers  
+**Topic:** Strings  
+**LeetCode:** https://leetcode.com/problems/valid-palindrome/
+
+---
+
+## 1. Problem Statement
+
+Given a string `s`, determine whether it is a valid palindrome.
+
+A valid palindrome:
+- Reads the same forward and backward.
+- Ignores uppercase and lowercase differences.
+- Ignores spaces and special characters.
+- Considers only letters and digits.
+
+### Example 1
+
+**Input:**
+```java
+s = "A man, a plan, a canal: Panama";
+```
+
+**After cleaning:**
+```text
+amanaplanacanalpanama
+```
+
+**Output:** `true`
+
+### Example 2
+
+**Input:**
+```java
+s = "race a car";
+```
+
+**Output:** `false`
+
+---
+
+## 2. Intuition
+
+A palindrome reads the same from both directions.
+
+Instead of reversing the string, we can compare characters from opposite ends.
+
+We use two pointers:
+- `left` starts at index `0`.
+- `right` starts at index `n - 1`.
+
+At every step:
+1. Skip invalid characters from the left.
+2. Skip invalid characters from the right.
+3. Convert both characters to lowercase.
+4. Compare them.
+5. If they differ, return `false`.
+6. Otherwise, move both pointers inward.
+
+**Key Idea:** Compare valid characters directly without creating another string.
+
+---
+
+## 3. Java Functions Used
+
+### `charAt()`
+
+Retrieves the character at a given index.
+
+```java
+String s = "Hello";
+s.charAt(0); // 'H'
+s.charAt(1); // 'e'
+```
+
+### `Character.isLetterOrDigit()`
+
+Checks whether a character is a letter or digit.
+
+```java
+Character.isLetterOrDigit('A'); // true
+Character.isLetterOrDigit('5'); // true
+Character.isLetterOrDigit('@'); // false
+```
+
+### `Character.toLowerCase()`
+
+Converts uppercase characters to lowercase.
+
+```java
+Character.toLowerCase('A'); // 'a'
+Character.toLowerCase('Z'); // 'z'
+```
+
+### `!` Operator
+
+The NOT operator reverses a boolean value.
+
+```java
+!true  // false
+!false // true
+```
+
+Used to identify characters that must be skipped.
+
+---
+
+## 4. Approach: Two Pointers
+
+**Step 1:** Initialize two pointers.
+
+```java
+int left = 0;
+int right = s.length() - 1;
+```
+
+**Step 2:** Continue while `left < right`.
+
+**Step 3:** Skip non-alphanumeric characters using `while` loops.
+
+**Step 4:** Compare lowercase versions of both characters.
+
+**Step 5:** Return `false` immediately if characters differ.
+
+**Step 6:** Otherwise, increment `left` and decrement `right`.
+
+**Step 7:** Return `true` when all comparisons succeed.
+
+---
+
+## 5. Java Solution
+
+```java
+class Solution {
+    public boolean isPalindrome(String s) {
+
+        int left = 0;
+        int right = s.length() - 1;
+
+        while (left < right) {
+
+            // Skip invalid characters from left
+            while (left < right &&
+                   !Character.isLetterOrDigit(s.charAt(left))) {
+                left++;
+            }
+
+            // Skip invalid characters from right
+            while (left < right &&
+                   !Character.isLetterOrDigit(s.charAt(right))) {
+                right--;
+            }
+
+            // Compare characters ignoring case
+            if (Character.toLowerCase(s.charAt(left)) !=
+                Character.toLowerCase(s.charAt(right))) {
+                return false;
+            }
+
+            // Move pointers inward
+            left++;
+            right--;
+        }
+
+        return true;
+    }
+}
+```
+
+---
+
+## 6. Dry Run
+
+**Input:**
+```java
+s = "A man, a plan, a canal: Panama";
+```
+
+**Initial pointers:**
+```java
+left = 0;
+right = 29;
+```
+
+| Step | Left | Right | Result |
+|------|------|-------|--------|
+| 1 | A | a | Match |
+| 2 | m | m | Match |
+| 3 | a | a | Match |
+| 4 | n | n | Match |
+| 5 | a | a | Match |
+| 6 | p | P | Match |
+| 7 | l | l | Match |
+| 8 | a | a | Match |
+| 9 | n | n | Match |
+| 10 | a | a | Match |
+
+Spaces and punctuation are skipped automatically.
+
+All valid character pairs match.
+
+**Output:** `true`
+
+---
+
+## 7. Important Questions
+
+### Why use `while` instead of `if`?
+
+Multiple consecutive special characters may exist.
+
+```java
+s = "a,,b";
+```
+
+An `if` statement skips only one character.
+
+A `while` loop continues skipping until a valid character is found.
+
+### Why use `left < right`?
+
+Once pointers meet or cross, all required pairs have been checked.
+
+### Why convert to lowercase?
+
+Java treats `'A'` and `'a'` as different characters.
+
+Converting both to lowercase allows case-insensitive comparison.
+
+### Why return `false` immediately?
+
+One mismatched pair is enough to prove the string is not a palindrome.
+
+---
+
+## 8. Edge Cases
+
+| Input | Output |
+|-------|--------|
+| `""` | `true` |
+| `" "` | `true` |
+| `"a"` | `true` |
+| `"Aa"` | `true` |
+| `"12321"` | `true` |
+| `"hello"` | `false` |
+| `"@#$"` | `true` |
+
+---
+
+## 9. Complexity Analysis
+
+### Time Complexity: O(n)
+
+Each pointer moves only toward the center.
+
+Every character is examined at most a constant number of times.
+
+Therefore, the overall time complexity is **O(n)**.
+
+### Space Complexity: O(1)
+
+Only two pointer variables are used.
+
+No additional array or cleaned string is created.
+
+Therefore, the extra space complexity is **O(1)**.
+
+---
+
+## 10. Common Mistakes
+
+1. Forgetting to ignore spaces and punctuation.
+2. Comparing uppercase and lowercase characters directly.
+3. Using `if` instead of `while` to skip invalid characters.
+4. Forgetting `left++` and `right--`.
+5. Forgetting pointer boundary conditions.
+6. Creating an unnecessary cleaned string when O(1) space is possible.
+
+---
+
+## 11. Pattern Recognition
+
+Use opposite-direction Two Pointers when:
+- Comparing characters from both ends.
+- Checking whether a string is symmetrical.
+- Validating palindromes.
+- Skipping unwanted characters during comparison.
+- Trying to avoid additional string storage.
+
+---
+
+## 12. Final Revision
+
+**Problem:** Check whether a string is a valid palindrome.
+
+**Pattern:** Two Pointers
+
+**Approach:**
+1. Initialize pointers at opposite ends.
+2. Skip non-alphanumeric characters.
+3. Convert characters to lowercase.
+4. Compare both characters.
+5. Return `false` on a mismatch.
+6. Otherwise, move pointers inward.
+7. Return `true` after successful comparisons.
+
+**Important Java Methods:**
+- `charAt()` retrieves a character.
+- `Character.isLetterOrDigit()` validates a character.
+- `Character.toLowerCase()` handles case differences.
+
+**Time Complexity:** O(n)  
+**Space Complexity:** O(1)
+
+### Key Takeaway
+
+Whenever a problem requires comparing characters from opposite ends, think about **Two Pointers**.
+
+For Valid Palindrome:
+
+**Skip invalid characters + Compare lowercase characters + Move inward.**
