@@ -1,0 +1,693 @@
+# LeetCode 383: Ransom Note
+## Topic: HashMap | String | Frequency Counting
+
+---
+
+## 1. Problem Statement
+
+Given two strings:
+- `ransomNote`
+- `magazine`
+
+Determine whether `ransomNote` can be constructed using characters from `magazine`.
+
+Rules:
+- Each character from `magazine` can be used only once.
+- Characters can be used in any order.
+- Return `true` if construction is possible.
+- Otherwise, return `false`.
+
+---
+
+## 2. Example 1
+
+Input:
+ransomNote = "a"
+magazine = "b"
+
+Output:
+false
+
+Explanation:
+- We need one 'a'.
+- Magazine contains only 'b'.
+- Therefore, construction is impossible.
+
+---
+
+## 3. Example 2
+
+Input:
+ransomNote = "aa"
+magazine = "ab"
+
+Output:
+false
+
+Explanation:
+- Ransom note requires two 'a' characters.
+- Magazine contains only one 'a'.
+- One character is missing.
+- Therefore, return false.
+
+---
+
+## 4. Example 3
+
+Input:
+ransomNote = "aa"
+magazine = "aab"
+
+Output:
+true
+
+Explanation:
+- Ransom note requires two 'a' characters.
+- Magazine contains two 'a' characters.
+- Both required characters are available.
+- Therefore, return true.
+
+---
+
+## 5. Understanding the Problem
+
+Imagine you want to create a word using letters cut from a magazine.
+
+For example:
+
+ransomNote = "apple"
+magazine = "pineapple"
+
+Required characters:
+a = 1
+p = 2
+l = 1
+e = 1
+
+Available characters:
+p = 3
+i = 1
+n = 1
+e = 2
+a = 1
+l = 1
+
+All required characters are available.
+
+Answer = true
+
+Important observation:
+We do not care about character positions.
+We only care about character frequencies.
+
+---
+
+## 6. Main Intuition
+
+The problem is based on frequency comparison.
+
+For every character in `ransomNote`:
+
+frequency in magazine >= frequency in ransomNote
+
+If this condition holds for every character:
+Return true.
+
+If even one character has insufficient frequency:
+Return false.
+
+Example:
+
+ransomNote = "aab"
+magazine = "aaabb"
+
+Required:
+a = 2
+b = 1
+
+Available:
+a = 3
+b = 2
+
+Check:
+3 >= 2 -> true
+2 >= 1 -> true
+
+Final answer = true
+
+---
+
+## 7. Why Use HashMap?
+
+A HashMap stores data as key-value pairs.
+
+For this problem:
+
+Key = Character
+Value = Frequency of that character
+
+Example:
+
+String = "aabbc"
+
+HashMap:
+{
+  a = 2,
+  b = 2,
+  c = 1
+}
+
+Advantages:
+- Efficient frequency counting.
+- Fast lookup using keys.
+- Easy comparison between strings.
+- Average O(1) insertion and lookup.
+
+---
+
+## 8. Approach Overview
+
+We use two HashMaps.
+
+map1:
+Stores character frequencies of ransomNote.
+
+map2:
+Stores character frequencies of magazine.
+
+Algorithm:
+
+Step 1:
+Create two empty HashMaps.
+
+Step 2:
+Traverse ransomNote.
+Count every character in map1.
+
+Step 3:
+Traverse magazine.
+Count every character in map2.
+
+Step 4:
+Iterate through all characters in map1.
+
+Step 5:
+Compare required frequency with available frequency.
+
+Step 6:
+If magazine frequency is smaller, return false.
+
+Step 7:
+If all characters have sufficient frequency, return true.
+
+---
+
+## 9. Complete Java Solution
+
+```java
+import java.util.HashMap;
+
+class Solution {
+
+    public boolean canConstruct(String ransomNote, String magazine) {
+
+        // Store frequencies of ransomNote characters
+        HashMap<Character, Integer> map1 = new HashMap<>();
+
+        // Store frequencies of magazine characters
+        HashMap<Character, Integer> map2 = new HashMap<>();
+
+        // Count characters in ransomNote
+        for (int i = 0; i < ransomNote.length(); i++) {
+
+            char c = ransomNote.charAt(i);
+
+            map1.put(c, map1.getOrDefault(c, 0) + 1);
+        }
+
+        // Count characters in magazine
+        for (int i = 0; i < magazine.length(); i++) {
+
+            char c = magazine.charAt(i);
+
+            map2.put(c, map2.getOrDefault(c, 0) + 1);
+        }
+
+        // Check whether magazine has enough characters
+        for (char c : map1.keySet()) {
+
+            if (map2.getOrDefault(c, 0) < map1.get(c)) {
+
+                return false;
+            }
+        }
+
+        // All required characters are available
+        return true;
+    }
+}
+```
+
+---
+
+## 10. Understanding getOrDefault()
+
+Important statement:
+
+map1.put(c, map1.getOrDefault(c, 0) + 1);
+
+Breakdown:
+
+1. `map1.getOrDefault(c, 0)`
+   - Gets the current frequency of character c.
+   - Returns 0 if the character does not exist.
+
+2. `+ 1`
+   - Increases the character frequency.
+
+3. `map1.put(c, ...)`
+   - Stores the updated frequency.
+
+Example:
+
+String = "aab"
+
+First 'a':
+getOrDefault('a', 0) = 0
+New frequency = 1
+
+Second 'a':
+getOrDefault('a', 0) = 1
+New frequency = 2
+
+Character 'b':
+getOrDefault('b', 0) = 0
+New frequency = 1
+
+Final HashMap:
+{a=2, b=1}
+
+---
+
+## 11. Understanding keySet()
+
+Code:
+
+for (char c : map1.keySet())
+
+`keySet()` returns all unique keys in a HashMap.
+
+Example:
+
+map1 = {a=2, b=1, c=3}
+
+map1.keySet() = [a, b, c]
+
+The loop checks every required character.
+
+We iterate over map1 because:
+- map1 contains characters required by ransomNote.
+- Extra magazine characters do not matter.
+- We only need to verify required characters.
+
+---
+
+## 12. Understanding the Frequency Comparison
+
+Code:
+
+if (map2.getOrDefault(c, 0) < map1.get(c)) {
+    return false;
+}
+
+Meaning:
+
+map2.getOrDefault(c, 0)
+= Available frequency in magazine.
+
+map1.get(c)
+= Required frequency in ransomNote.
+
+If available < required:
+Construction is impossible.
+
+Example:
+
+Required:
+a = 3
+
+Available:
+a = 2
+
+Condition:
+2 < 3 -> true
+
+Return false.
+
+If available >= required:
+Continue checking other characters.
+
+---
+
+## 13. Detailed Dry Run
+
+Input:
+
+ransomNote = "aabc"
+magazine = "aaabbcc"
+
+Step 1: Build map1.
+
+Character 'a':
+map1 = {a=1}
+
+Character 'a':
+map1 = {a=2}
+
+Character 'b':
+map1 = {a=2, b=1}
+
+Character 'c':
+map1 = {a=2, b=1, c=1}
+
+Final map1:
+{a=2, b=1, c=1}
+
+Step 2: Build map2.
+
+Final map2:
+{a=3, b=2, c=2}
+
+Step 3: Compare frequencies.
+
+Character 'a':
+Required = 2
+Available = 3
+3 >= 2 -> Valid
+
+Character 'b':
+Required = 1
+Available = 2
+2 >= 1 -> Valid
+
+Character 'c':
+Required = 1
+Available = 2
+2 >= 1 -> Valid
+
+Every required character is available.
+
+Final Output:
+true
+
+---
+
+## 14. Why containsAll() Does Not Work
+
+Incorrect approach:
+
+return map2.entrySet().containsAll(map1.entrySet());
+
+Problem:
+`containsAll()` checks exact key-value pairs.
+
+Example:
+
+map1 = {a=1, b=1}
+map2 = {a=3, b=2}
+
+Logically:
+Magazine has enough characters.
+
+Expected:
+true
+
+But containsAll() returns false.
+
+Reason:
+- map1 contains a=1.
+- map2 contains a=3.
+- These entries are not equal.
+
+Correct approach:
+Compare frequencies using >=.
+
+---
+
+## 15. Why equals() Does Not Work
+
+Incorrect:
+
+map1.equals(map2)
+
+`equals()` checks whether both maps contain identical mappings.
+
+Example:
+
+map1 = {a=2}
+map2 = {a=3}
+
+equals() returns false.
+
+However:
+Magazine has enough 'a' characters.
+
+Therefore:
+We need frequency comparison, not equality.
+
+---
+
+## 16. Time Complexity
+
+Let:
+
+n = ransomNote.length()
+m = magazine.length()
+
+Building map1:
+O(n)
+
+Building map2:
+O(m)
+
+Comparing frequencies:
+O(k) average
+
+Where:
+k = Number of distinct characters in ransomNote.
+
+Total:
+O(n + m + k)
+
+Since k <= n:
+
+Final Time Complexity:
+O(n + m)
+
+---
+
+## 17. Space Complexity
+
+We use two HashMaps.
+
+map1 stores unique characters from ransomNote.
+map2 stores unique characters from magazine.
+
+For lowercase English letters:
+Maximum 26 distinct characters.
+
+Space Complexity:
+O(26 + 26)
+
+Therefore:
+O(1) auxiliary space.
+
+For an unrestricted character set:
+O(k), where k is the total number of distinct characters.
+
+---
+
+## 18. Important Edge Cases
+
+Case 1:
+ransomNote = "a"
+magazine = "a"
+
+Output:
+true
+
+Case 2:
+ransomNote = "aa"
+magazine = "a"
+
+Output:
+false
+
+Case 3:
+ransomNote = "abc"
+magazine = "abcd"
+
+Output:
+true
+
+Case 4:
+ransomNote = "xyz"
+magazine = "abc"
+
+Output:
+false
+
+Case 5:
+ransomNote = ""
+magazine = "abc"
+
+Output:
+true
+
+An empty ransom note requires no characters.
+
+---
+
+## 19. Optimized Approach Using One HashMap
+
+We can solve this problem using only one HashMap.
+
+Idea:
+1. Count magazine characters.
+2. Traverse ransomNote.
+3. Check whether each required character is available.
+4. Decrease its frequency after using it.
+
+```java
+import java.util.HashMap;
+
+class Solution {
+
+    public boolean canConstruct(String ransomNote, String magazine) {
+
+        HashMap<Character, Integer> map = new HashMap<>();
+
+        for (char c : magazine.toCharArray()) {
+
+            map.put(c, map.getOrDefault(c, 0) + 1);
+        }
+
+        for (char c : ransomNote.toCharArray()) {
+
+            if (map.getOrDefault(c, 0) == 0) {
+                return false;
+            }
+
+            map.put(c, map.get(c) - 1);
+        }
+
+        return true;
+    }
+}
+```
+
+Time Complexity:
+O(n + m)
+
+Space Complexity:
+O(1) for lowercase English letters.
+
+---
+
+## 20. How to Recognize This Pattern
+
+Look for these keywords:
+
+- Can we construct one string from another?
+- Are enough characters available?
+- Count occurrences of characters.
+- Compare character frequencies.
+- Each character can be used once.
+- Check whether one string contains sufficient characters.
+
+These indicate:
+HashMap + Frequency Counting.
+
+---
+
+## 21. Common Mistakes
+
+Mistake 1:
+Using equals() to compare frequency maps.
+
+Mistake 2:
+Using entrySet().containsAll().
+
+Mistake 3:
+Checking only whether a character exists.
+
+Mistake 4:
+Ignoring repeated characters.
+
+Mistake 5:
+Using `map.get(c)` without handling missing keys.
+
+Mistake 6:
+Comparing string lengths instead of frequencies.
+
+Mistake 7:
+Forgetting that magazine may contain extra characters.
+
+---
+
+## 22. Interview Explanation
+
+"I use a HashMap to count the frequency of each character
+in the ransom note and another HashMap for the magazine.
+
+Then I iterate through the required characters and check
+whether the magazine contains at least the required frequency.
+
+If any character is insufficient, I immediately return false.
+
+Otherwise, I return true.
+
+The solution runs in O(n + m) average time and uses O(1)
+auxiliary space because the strings contain lowercase
+English letters."
+
+---
+
+## 23. Final Revision Notes
+
+- Pattern: HashMap + Frequency Counting.
+- Store character frequencies using getOrDefault().
+- map1 stores required frequencies.
+- map2 stores available frequencies.
+- Iterate through map1.keySet().
+- Compare available frequency with required frequency.
+- Return false when available < required.
+- Extra magazine characters are allowed.
+- Character order does not matter.
+- equals() is not suitable for this problem.
+- containsAll() checks exact mappings, not sufficient frequency.
+- Time Complexity: O(n + m).
+- Space Complexity: O(1) for lowercase English letters.
+- A single HashMap can also solve the problem.
+- Key intuition: Availability must be greater than or equal to demand.
+
+---
+
+## 24. Key Takeaway
+
+Whenever a problem asks whether one collection of characters
+can be constructed using another collection, think about
+frequency counting.
+
+The important condition is:
+
+AVAILABLE FREQUENCY >= REQUIRED FREQUENCY
+
+This pattern is useful for:
+- Ransom Note
+- Valid Anagram
+- Character frequency problems
+- String construction problems
+- Multiset containment problems
+
+**Core Pattern: HashMap + Frequency Comparison**
